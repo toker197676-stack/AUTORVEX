@@ -1,0 +1,50 @@
+
+name: AUTORVEX APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+
+      - name: Android paketlerini kur
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cordova kur
+        run: npm install -g cordova@12
+
+      - name: APK oluştur
+        run: |
+          cordova create autorvex com.autorvex.app AUTORVEX
+          cp index.html autorvex/www/index.html
+          cd autorvex
+          cordova platform add android@13
+          cordova build android --debug
+
+      - name: APK kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: AUTORVEX-APK
+          path: autorvex/platforms/android/app/build/outputs/apk/debug/app-debug.apk
