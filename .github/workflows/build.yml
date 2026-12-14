@@ -30,7 +30,7 @@ jobs:
       - name: Node.js kur
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Cordova kur
         run: npm install -g cordova@12
